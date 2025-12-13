@@ -37,7 +37,7 @@ push:
   stage: push
   image: docker:latest
   tags:
-  - acpc-k8s-runner
+  - acpc-ef-dashboard
   dependencies:
   - build
   before_script:
