@@ -1,0 +1,49 @@
+stages:
+- build
+- push
+
+variables:
+  DOCKER_REGISTRY: "10.0.3.189"
+  IMAGE_NAME: "pc2-ef-dashboard"
+  IMAGE_TAG: "${DOCKER_REGISTRY}/${IMAGE_NAME}"
+  DOCKER_HOST: tcp://docker:2375
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_VERIFY: ""
+
+services:
+- docker:dind
+
+build:
+  stage: build
+  image: docker:latest
+  before_script:
+  - echo "Building Docker image..."
+  script:
+  - docker build -t ${IMAGE_TAG}:latest .
+  - docker build -t ${IMAGE_TAG}:${CI_COMMIT_SHORT_SHA} .
+  - docker save ${IMAGE_TAG}:latest -o image-latest.tar
+  - docker save ${IMAGE_TAG}:${CI_COMMIT_SHORT_SHA} -o image-${CI_COMMIT_SHORT_SHA}.tar
+  artifacts:
+    paths:
+    - image-latest.tar
+    - image-${CI_COMMIT_SHORT_SHA}.tar
+    expire_in: 1 hour
+  only:
+  - main
+
+push:
+  stage: push
+  image: docker:latest
+  dependencies:
+  - build
+  before_script:
+  - docker load -i image-latest.tar
+  - docker load -i image-${CI_COMMIT_SHORT_SHA}.tar
+  - echo "$DOCKER_REGISTRY_PASSWORD" | docker login -u "$DOCKER_REGISTRY_USERNAME" --password-stdin ${DOCKER_REGISTRY}
+  script:
+  - docker push ${IMAGE_TAG}:latest
+  - docker push ${IMAGE_TAG}:${CI_COMMIT_SHORT_SHA}
+  after_script:
+  - docker logout ${DOCKER_REGISTRY}
+  only:
+  - main
