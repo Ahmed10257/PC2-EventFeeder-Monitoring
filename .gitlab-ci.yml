@@ -17,7 +17,7 @@ build:
   stage: build
   image: docker:latest
   tags:
-  - acpc-k8s-runner
+  - manso-runner
   before_script:
   - echo "Building Docker image..."
   script:
