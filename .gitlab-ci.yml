@@ -3,7 +3,7 @@ stages:
 - push
 
 variables:
-  DOCKER_REGISTRY: "10.0.3.189"
+  DOCKER_REGISTRY: "10.0.3.159"
   IMAGE_NAME: "pc2-ef-dashboard"
   IMAGE_TAG: "${DOCKER_REGISTRY}/${IMAGE_NAME}"
   DOCKER_HOST: tcp://docker:2375
