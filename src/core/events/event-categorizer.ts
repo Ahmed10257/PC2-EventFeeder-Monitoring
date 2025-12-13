@@ -10,6 +10,8 @@ export interface Event {
     [key: string]: unknown;
     language_id?: string;
     judgment_type_id?: string;
+    judgement_type_id?: string;
+    problem_id?: string;
   };
 }
 
@@ -18,17 +20,33 @@ export class EventCategorizer {
   categorize(ev: Event): string {
     console.log(ev);
     if (ev.id?.startsWith('Clarification')) return 'clarification';
-    if (ev.type == 'judgements') return 'judgement';
-    if (ev.type == 'submissions') return 'submission';
     if (ev.type == 'state') return 'state';
     if (ev.type == 'contest') return 'contest';
-    if (ev.data?.language_id == 'cpp' && ev.type == 'sumbissions')
-      return 'CPP_submission';
-    if (ev.data?.language_id == 'python') return 'Python_submission';
-    if (ev.data?.language_id == 'java') return 'Java_submission';
-    if (ev.data?.language_id == 'c') return 'C_submission';
-    if (ev.type == 'judgments' && ev.data?.judgment_type_id == 'AC')
-      return 'Correct Sumbissions';
+
+    // Check for correct submissions (AC verdicts) before generic judgement
+    if (ev.type == 'judgements' && ev.data?.judgement_type_id == 'AC') {
+      console.log(
+        'Correct submission detected. Full event:',
+        JSON.stringify(ev),
+      );
+      return 'Correct_submission';
+    }
+
+    if (ev.type == 'judgements') return 'judgement';
+
+    if (ev.type == 'submissions') {
+      console.log(
+        'Submission event detected. Full data:',
+        JSON.stringify(ev.data),
+      );
+      const langId = ev.data?.language_id as string;
+      if (langId?.toLowerCase() === 'cpp') return 'CPP_submission';
+      if (langId?.toLowerCase() === 'python3') return 'Python_submission';
+      if (langId?.toLowerCase() === 'java') return 'Java_submission';
+      if (langId?.toLowerCase() === 'c') return 'C_submission';
+      console.log('Language ID not matched:', langId);
+      return 'submission';
+    }
 
     return 'other';
   }

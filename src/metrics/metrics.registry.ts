@@ -9,16 +9,45 @@ export class MetricsRegistry {
     labelNames: ['type'],
   });
 
-  cpp_sumbissions = new Counter({
-    name: 'pc2_cpp_submissions_total',
-    help: 'Total C++ submissions received',
-    labelNames: ['cpp_sumbissions'],
+  total_submissions = new Counter({
+    name: 'pc2_total_submissions',
+    help: 'Total submissions across all languages',
   });
 
-  correct_sumbissions = new Counter({
+  cpp_submissions = new Counter({
+    name: 'pc2_cpp_submissions_total',
+    help: 'Total C++ submissions received',
+  });
+
+  java_submissions = new Counter({
+    name: 'pc2_java_submissions_total',
+    help: 'Total Java submissions received',
+  });
+
+  python_submissions = new Counter({
+    name: 'pc2_python_submissions_total',
+    help: 'Total Python submissions received',
+  });
+
+  correct_submissions = new Counter({
     name: 'pc2_correct_submissions_total',
     help: 'Total correct submissions received',
-    labelNames: ['correct_sumbissions'],
+  });
+
+  wrong_submissions = new Counter({
+    name: 'pc2_wrong_submissions_total',
+    help: 'Total wrong submissions received (non-AC verdicts)',
+  });
+
+  submissions_per_problem = new Counter({
+    name: 'pc2_submissions_per_problem_total',
+    help: 'Total submissions per problem',
+    labelNames: ['problem_id'],
+  });
+
+  pending_submissions = new Gauge({
+    name: 'pc2_pending_submissions',
+    help: 'Number of submissions awaiting judgment',
   });
 
   lastEventTimestamp = new Gauge({
