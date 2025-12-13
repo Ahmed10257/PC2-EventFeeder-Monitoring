@@ -16,6 +16,8 @@ services:
 build:
   stage: build
   image: docker:latest
+  tags:
+  - acpc-k8s-runner
   before_script:
   - echo "Building Docker image..."
   script:
@@ -34,6 +36,8 @@ build:
 push:
   stage: push
   image: docker:latest
+  tags:
+  - acpc-k8s-runner
   dependencies:
   - build
   before_script:
